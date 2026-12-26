@@ -456,6 +456,7 @@ namespace umbriel {
           registry::integer("corner_radius", 0, 1000, &L::cornerRadius),
           registry::boolean("blur", &L::blur),
           registry::boolean("blur_popups", &L::blurPopups),
+          registry::boolean("above_lock", &L::aboveLock),
           registry::real("blur_ignore_alpha", 0.0, 1.0, &L::ignoreAlpha),
           registry::boolean("blur_optimized", &L::optimized),
           registry::boolean("block_capture", &L::blockCapture),

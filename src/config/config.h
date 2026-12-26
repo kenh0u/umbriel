@@ -866,6 +866,7 @@ namespace umbriel {
     std::optional<bool> matchAtStartup;
     std::optional<bool> blur;
     std::optional<bool> blurPopups;
+    std::optional<bool> aboveLock;
     std::optional<double> dimBehind;
     std::optional<double> ignoreAlpha;
     std::optional<bool> optimized;
@@ -880,6 +881,7 @@ namespace umbriel {
           && matchAtStartup == other.matchAtStartup
           && blur == other.blur
           && blurPopups == other.blurPopups
+          && aboveLock == other.aboveLock
           && dimBehind == other.dimBehind
           && ignoreAlpha == other.ignoreAlpha
           && optimized == other.optimized
@@ -892,6 +894,7 @@ namespace umbriel {
     std::optional<int> cornerRadius;
     std::optional<bool> blur;
     std::optional<bool> blurPopups;
+    std::optional<bool> aboveLock;
     std::optional<double> dimBehind;
     std::optional<double> ignoreAlpha;
     std::optional<bool> optimized;

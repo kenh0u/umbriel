@@ -38,6 +38,8 @@ namespace umbriel {
     bool exclusiveKeyboard() const;
     bool acceptsKeyboard() const;
     bool hasKeyboardFocus() const;
+    // `above_lock` surfaces keep pointer/touch input over the lock surface.
+    bool keepsPointerWhenLocked() const;
     SurfaceBlurOptions blurOptions() const;
     SurfaceBlurOptions popupBlurOptions() const;
 
@@ -73,6 +75,7 @@ namespace umbriel {
     void handleUnmap();
     void handleCommit();
     void handleDestroy();
+    void syncLockPlacement();
     void handleNewPopup(void* data);
     void reparentToLayer(uint32_t layer);
     void syncPopupTree();
@@ -97,6 +100,9 @@ namespace umbriel {
     AnimatedValue m_fade{1.0};
     bool m_mapped = false;
     bool m_arrangingOut = false;
+    // `above_lock`: currently parenting the lock tree instead of the layer tree.
+    bool m_ownsLockPlacement = false;
+    void placeInLockTree();
 
     wl_listener m_map{};
     wl_listener m_unmap{};

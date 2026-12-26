@@ -692,6 +692,14 @@ namespace umbriel {
       return nullptr;
     }
     if (m_server.sessionLocked()) {
+      // `above_lock` layers (the lock-screen OSK) keep pointer/touch input over the lock surface.
+      if (sceneNode->kind == SceneNodeKind::LayerSurface
+          && static_cast<LayerSurface*>(sceneNode)->keepsPointerWhenLocked()) {
+        if (layer != nullptr) {
+          *layer = static_cast<LayerSurface*>(sceneNode);
+        }
+        return nullptr;
+      }
       *surface = nullptr;
       return nullptr;
     }

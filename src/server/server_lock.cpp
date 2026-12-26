@@ -1,6 +1,7 @@
 #include "core/log.h"
 #include "core/process.h"
 #include "input/cursor.h"
+#include "layer/layer_surface.h"
 #include "input/eis.h"
 #include "input/global_shortcuts_controller.h"
 #include "input/input_capture.h"
@@ -139,6 +140,7 @@ namespace umbriel {
     updateLockBlank();
     setLockBlankEnabled(true);
     m_sceneRoots->raiseLock();
+    syncLockLayerPlacement();
   }
 
   void Server::unlockSession() {
@@ -161,6 +163,7 @@ namespace umbriel {
     }
     updateIdleInhibit();
     setLockBlankEnabled(false);
+    syncLockLayerPlacement();
     // The cursor need not sit on the output that had focus, so restore the
     // remembered one. refocus() then keeps that output's active workspace, which
     // is what makes unlocking on an empty workspace stay there.
@@ -182,6 +185,12 @@ namespace umbriel {
       if (!m_greeter.active()) {
         setLockState(LockState::Unlocked);
       }
+    }
+  }
+
+  void Server::syncLockLayerPlacement() {
+    for (const auto& surface : m_layerSurfaces) {
+      surface->syncLockPlacement();
     }
   }
 

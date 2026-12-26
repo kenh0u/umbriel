@@ -691,6 +691,9 @@ namespace umbriel {
       if (rule.blurPopups) {
         resolved.blurPopups = rule.blurPopups;
       }
+      if (rule.aboveLock) {
+        resolved.aboveLock = rule.aboveLock;
+      }
       if (rule.ignoreAlpha) {
         resolved.ignoreAlpha = rule.ignoreAlpha;
       }

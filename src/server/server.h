@@ -491,6 +491,7 @@ namespace umbriel {
     void activateSessionLock(SessionLock* lock);
     void confirmSessionLock() { setLockState(LockState::Locked); }
     void unlockSession();
+    void syncLockLayerPlacement();
     void updateLockBlank();
     // Continuations such as releases and repeats still reset the idle timer, but only a new press or motion may wake
     // outputs that were powered off through a DPMS action.

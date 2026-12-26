@@ -20,6 +20,7 @@ extern "C" {
 #include "wlr.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 namespace umbriel {
@@ -307,6 +308,75 @@ namespace umbriel {
     return m_layerSurface != nullptr && fromSurface(m_server->seat()->wlr()->keyboard_state.focused_surface) == this;
   }
 
+  // `above_lock` surfaces dual-home: their normal home is the output's layer
+  // tree; while the session is locked they are reparented under Server's lock
+  // tree so they render above the lock surface. Returning the surface to its
+  // layer tree restores normal stacking.
+  bool LayerSurface::keepsPointerWhenLocked() const {
+    return m_server->sessionLocked() && m_ownsLockPlacement && m_rule.aboveLock.value_or(false);
+  }
+
+  void LayerSurface::syncLockPlacement() {
+    if (m_scene == nullptr || m_layerSurface == nullptr) {
+      return;
+    }
+    const bool owned = m_ownsLockPlacement;
+    const bool want = m_server->sessionLocked() && m_rule.aboveLock.value_or(false);
+    if (owned == want) {
+      if (want) {
+        placeInLockTree();
+      }
+      return;
+    }
+    Output* out = output();
+    if (out == nullptr) {
+      return;
+    }
+    if (want) {
+      wlr_scene_node_reparent(&m_popupTree->node, out->lockLayerTree());
+      wlr_scene_node_reparent(&m_scene->tree->node, out->lockLayerTree());
+      m_ownsLockPlacement = true;
+      out->setLockLayerSurfaces(true);
+      placeInLockTree();
+    } else if (owned) {
+      const uint32_t layer = m_layerSurface->current.layer;
+      wlr_scene_node_reparent(&m_popupTree->node, out->layerPopupTree(layer));
+      wlr_scene_node_reparent(&m_scene->tree->node, out->layerTree(layer));
+      m_ownsLockPlacement = false;
+      out->setLockLayerSurfaces(false);
+      out->markDirty(Dirty::LayerArrange);
+    }
+  }
+
+  void LayerSurface::placeInLockTree() {
+    Output* out = output();
+    if (out == nullptr || m_scene == nullptr || m_layerSurface == nullptr) {
+      return;
+    }
+    int physicalWidth = 0;
+    int physicalHeight = 0;
+    wlr_output_transformed_resolution(out->wlr(), &physicalWidth, &physicalHeight);
+    const wlr_box localArea = {
+        .x = 0,
+        .y = 0,
+        .width = static_cast<int>(std::ceil(static_cast<double>(physicalWidth) / out->wlr()->scale)),
+        .height = static_cast<int>(std::ceil(static_cast<double>(physicalHeight) / out->wlr()->scale)),
+    };
+    wlr_box usable = localArea;
+    const wlr_box full = localArea;
+    wlr_scene_layer_surface_v1_configure(m_scene, &full, &usable);
+    if (wlr_scene_tree* host = out->lockLayerTree()) {
+      wlr_scene_node_set_position(
+          &host->node,
+          out->sceneOutput() != nullptr ? out->sceneOutput()->x : 0,
+          out->sceneOutput() != nullptr ? out->sceneOutput()->y : 0
+      );
+      wlr_scene_node_raise_to_top(&host->node);
+      wlr_scene_node_raise_to_top(&m_scene->tree->node);
+      wlr_scene_node_raise_to_top(&m_popupTree->node);
+    }
+  }
+
   void LayerSurface::reparentToLayer(uint32_t layer) {
     Output* out = output();
     if (out == nullptr || m_scene == nullptr) {
@@ -524,6 +594,7 @@ namespace umbriel {
     updateDimBehind();
     updateCaptureProtection();
     updateBlur();
+    syncLockPlacement();
   }
 
   void LayerSurface::refreshStartupRuleEffects() {
@@ -573,6 +644,7 @@ namespace umbriel {
     );
     updateCaptureProtection();
     m_mapped = true;
+    syncLockPlacement();
     syncPopupTree();
     m_server->scheduleIpcLayersEvent();
     m_server->updateIdleInhibit();
@@ -651,6 +723,7 @@ namespace umbriel {
     shellMaterial::committed(*this);
     updateBlur();
     if (m_layerSurface->initial_commit) {
+      syncLockPlacement();
       if (Output* out = output()) {
         // Arrange now: a client that requests 0x0 learns its size from this first configure, and would otherwise
         // allocate a zero-sized buffer. The dirty flag retries while the output has no effective resolution.
@@ -667,6 +740,7 @@ namespace umbriel {
       updateCaptureProtection();
       updateBlur();
       reparentToLayer(m_layerSurface->current.layer);
+      syncLockPlacement();
       notifyDesktopStack();
     }
 

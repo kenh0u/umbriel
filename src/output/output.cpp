@@ -1899,6 +1899,10 @@ namespace umbriel {
         popupTree = nullptr;
       }
     }
+    if (m_lockTree != nullptr) {
+      wlr_scene_node_destroy(&m_lockTree->node);
+      m_lockTree = nullptr;
+    }
     if (m_optimizedBlur != nullptr) {
       wlr_scene_node_destroy(&m_optimizedBlur->node);
       m_optimizedBlur = nullptr;
@@ -1923,6 +1927,25 @@ namespace umbriel {
   wlr_scene_tree* Output::layerPopupTree(uint32_t layer) const {
     assert(layer < kLayerCount);
     return m_layerPopupTrees[layer];
+  }
+
+  wlr_scene_tree* Output::lockLayerTree() {
+    if (m_lockTree == nullptr) {
+      m_lockTree = wlr_scene_tree_create(m_server->sceneRoots().tree(SceneRoot::Lock));
+      wlr_scene_node_set_position(
+          &m_lockTree->node,
+          m_sceneOutput != nullptr ? m_sceneOutput->x : 0,
+          m_sceneOutput != nullptr ? m_sceneOutput->y : 0
+      );
+    }
+    return m_lockTree;
+  }
+
+  void Output::setLockLayerSurfaces(bool present) {
+    if ((m_lockLayerCount > 0) == present) {
+      return;
+    }
+    m_lockLayerCount += present ? 1 : -1;
   }
 
   void Output::arrangeLayer(wlr_scene_tree* tree, const wlr_box* fullArea, wlr_box* usableArea, bool exclusive) {

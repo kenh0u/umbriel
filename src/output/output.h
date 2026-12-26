@@ -73,6 +73,10 @@ namespace umbriel {
     wlr_scene_tree* layerTree(uint32_t layer) const;
     // Popups stack above regular surfaces within the same shell layer.
     wlr_scene_tree* layerPopupTree(uint32_t layer) const;
+    // `above_lock` layer surfaces render under the server lock tree while locked.
+    wlr_scene_tree* lockLayerTree();
+    bool hasLockLayerSurfaces() const { return m_lockLayerCount > 0; }
+    void setLockLayerSurfaces(bool present);
     // Clipped roots for this output's window content. Every descendant is scissored to the output's layout box, which
     // is what keeps a scrolled or animating view from rendering on, or entering, a neighbouring output. Positioned at
     // the layout origin, so root-local coordinates are layout coordinates.
@@ -327,6 +331,8 @@ namespace umbriel {
     wlr_scene_output* m_sceneOutput = nullptr;
     wlr_scene_tree* m_layerTrees[kLayerCount]{};
     wlr_scene_tree* m_layerPopupTrees[kLayerCount]{};
+    wlr_scene_tree* m_lockTree = nullptr;
+    int m_lockLayerCount = 0;
     wlr_scene_tree* m_viewRoot = nullptr;
     wlr_scene_tree* m_fullscreenRoot = nullptr;
     wlr_scene_tree* m_pinnedRoot = nullptr;
