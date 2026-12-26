@@ -220,7 +220,7 @@ namespace umbriel {
     }
     auto* event = static_cast<wlr_tablet_tool_axis_event*>(data);
     noteActivity();
-    m_server->notifyInputActivity();
+    m_server->notifyIdleActivity();
     TabletToolState* state = toolState(event->tool);
     if ((event->updated_axes & WLR_TABLET_TOOL_AXIS_X) != 0) {
       state->x = event->x;
@@ -256,7 +256,7 @@ namespace umbriel {
     auto* event = static_cast<wlr_tablet_tool_proximity_event*>(data);
     noteActivity();
     if (event->state == WLR_TABLET_TOOL_PROXIMITY_IN) {
-      m_server->notifyInputActivity();
+      m_server->notifyIdleActivity();
     } else {
       m_server->notifyIdleActivity();
     }
@@ -299,7 +299,7 @@ namespace umbriel {
     auto* event = static_cast<wlr_tablet_tool_tip_event*>(data);
     noteActivity();
     if (event->state == WLR_TABLET_TOOL_TIP_DOWN) {
-      m_server->notifyInputActivity();
+      m_server->notifyIdleActivity();
     } else {
       m_server->notifyIdleActivity();
     }
@@ -347,7 +347,7 @@ namespace umbriel {
     auto* event = static_cast<wlr_tablet_tool_button_event*>(data);
     noteActivity();
     if (event->state == WLR_BUTTON_PRESSED) {
-      m_server->notifyInputActivity();
+      m_server->notifyIdleActivity();
     } else {
       m_server->notifyIdleActivity();
     }

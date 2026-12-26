@@ -354,7 +354,22 @@ namespace umbriel {
     }
     m_server->keyboards().rememberInputSource(*this);
     if (event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
-      m_server->notifyInputActivity();
+      // Only XF86PowerOff wakes DPMS-off outputs; other keys refresh idle only.
+      uint32_t keycodeEarly = event->keycode + 8;
+      const xkb_keysym_t* earlySyms = nullptr;
+      int earlyNs = xkb_state_key_get_syms(m_keyboard->xkb_state, keycodeEarly, &earlySyms);
+      bool wake = false;
+      for (int i = 0; i < earlyNs; ++i) {
+        if (earlySyms[i] == XKB_KEY_XF86PowerOff) {
+          wake = true;
+          break;
+        }
+      }
+      if (wake) {
+        m_server->notifyInputActivity();
+      } else {
+        m_server->notifyIdleActivity();
+      }
     } else {
       m_server->notifyIdleActivity();
     }

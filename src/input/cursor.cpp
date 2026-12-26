@@ -1037,7 +1037,7 @@ namespace umbriel {
   void Cursor::handleMotion(void* data) {
     auto* event = static_cast<wlr_pointer_motion_event*>(data);
     noteActivity();
-    m_server->notifyInputActivity();
+    m_server->notifyIdleActivity();
 
     if (m_server->selectingRegion()) {
       wlr_cursor_move(m_cursor, &event->pointer->base, event->delta_x, event->delta_y);
@@ -1085,7 +1085,7 @@ namespace umbriel {
   void Cursor::handleMotionAbsolute(void* data) {
     auto* event = static_cast<wlr_pointer_motion_absolute_event*>(data);
     noteActivity();
-    m_server->notifyInputActivity();
+    m_server->notifyIdleActivity();
     double lx = 0;
     double ly = 0;
     wlr_cursor_absolute_to_layout_coords(m_cursor, &event->pointer->base, event->x, event->y, &lx, &ly);
@@ -1235,7 +1235,7 @@ namespace umbriel {
   void Cursor::handleAxis(void* data) {
     auto* event = static_cast<wlr_pointer_axis_event*>(data);
     if (m_server->selectingRegion()) {
-      m_server->notifyInputActivity();
+      m_server->notifyIdleActivity();
       if (event->orientation == WL_POINTER_AXIS_VERTICAL_SCROLL) {
         m_server->regionAxis(event->delta != 0 ? event->delta : event->delta_discrete / 8.0);
       }
@@ -1252,7 +1252,7 @@ namespace umbriel {
     if (event->delta == 0 && event->delta_discrete == 0) {
       m_server->notifyIdleActivity();
     } else {
-      m_server->notifyInputActivity();
+      m_server->notifyIdleActivity();
     }
     m_server->cancelModifierTap();
     cancelHotCorner();

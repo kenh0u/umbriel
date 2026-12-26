@@ -46,7 +46,7 @@ namespace umbriel {
     }
     noteActivity();
     if (m_server->selectingRegion()) {
-      m_server->notifyInputActivity();
+      m_server->notifyIdleActivity();
       if (pressed) {
         m_swallowedButtons.push_back(button);
       } else {
@@ -57,7 +57,7 @@ namespace umbriel {
     }
     if (pressed) {
       m_server->notePointerHover(nullptr);
-      m_server->notifyInputActivity();
+      m_server->notifyIdleActivity();
       cancelHotCorner();
       m_server->cancelModifierTap();
       if (m_server->overlays().dismissForPress(m_cursor->x, m_cursor->y, button)) {

@@ -64,7 +64,7 @@ namespace umbriel {
       capture->suspend();
     }
     auto* event = static_cast<wlr_touch_down_event*>(data);
-    m_server->notifyInputActivity();
+    m_server->notifyIdleActivity();
     m_server->cancelModifierTap();
     m_server->touchDevices().remap();
     if (config().input.cursor.hideOnTouch) {
@@ -161,7 +161,7 @@ namespace umbriel {
 
   void Cursor::handleTouchMotion(void* data) {
     auto* event = static_cast<wlr_touch_motion_event*>(data);
-    m_server->notifyInputActivity();
+    m_server->notifyIdleActivity();
     if (m_touchEmulatedId && *m_touchEmulatedId == event->touch_id) {
       const double oldX = m_cursor->x;
       const double oldY = m_cursor->y;

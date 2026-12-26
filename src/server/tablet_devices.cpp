@@ -235,7 +235,7 @@ namespace umbriel {
     watch = wl_container_of(listener, watch, button);
     auto* event = static_cast<wlr_tablet_pad_button_event*>(data);
     if (event->state == WLR_BUTTON_PRESSED) {
-      watch->owner->m_server.notifyInputActivity();
+      watch->owner->m_server.notifyIdleActivity();
     } else {
       watch->owner->m_server.notifyIdleActivity();
     }
@@ -253,7 +253,7 @@ namespace umbriel {
     if (event->position < 0) {
       watch->owner->m_server.notifyIdleActivity();
     } else {
-      watch->owner->m_server.notifyInputActivity();
+      watch->owner->m_server.notifyIdleActivity();
     }
     wlr_tablet_v2_tablet_pad_notify_ring(
         watch->v2, event->ring, event->position, event->source == WLR_TABLET_PAD_RING_SOURCE_FINGER, event->time_msec
@@ -267,7 +267,7 @@ namespace umbriel {
     if (event->position < 0) {
       watch->owner->m_server.notifyIdleActivity();
     } else {
-      watch->owner->m_server.notifyInputActivity();
+      watch->owner->m_server.notifyIdleActivity();
     }
     wlr_tablet_v2_tablet_pad_notify_strip(
         watch->v2, event->strip, event->position, event->source == WLR_TABLET_PAD_STRIP_SOURCE_FINGER, event->time_msec
